@@ -812,3 +812,51 @@ a {
 .mock-box p { margin: 0; font-size: .85rem; }
 .mock-controls { display: flex; gap: .5rem; flex-wrap: wrap; }
 .mock-score { max-width: 8rem; }
+
+/* interview prep: 90-day program */
+.ip-stack { display: grid; gap: 1rem; }
+.ip-body { padding: 1rem 1.2rem; display: grid; gap: .8rem; }
+.ip-clickable { cursor: pointer; }
+.ip-section .panel-header h2 { font-size: 1.1rem; }
+.ip-nav { display: flex; gap: .4rem; flex-wrap: wrap; }
+.ip-banner { margin: 0; padding: .7rem 1.2rem; border-top: 1px solid var(--line); background: rgba(56,189,248,.07); font-size: .88rem; }
+.ip-banner.ok { background: rgba(52,211,153,.10); }
+.ip-list { margin: 0; padding-left: 1.2rem; display: grid; gap: .4rem; line-height: 1.6; }
+.ip-card { display: flex; justify-content: space-between; gap: 1rem; align-items: start; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .9rem; background: rgba(255,255,255,.02); }
+.ip-block { display: grid; }
+.ip-q-grid { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.ip-q { display: grid; align-content: start; }
+.ip-problems { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.ip-problem { display: grid; gap: .5rem; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: .9rem; background: rgba(255,255,255,.02); }
+.ip-problem-main { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+.ip-status { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; }
+.ip-hints { padding: .6rem .9rem; border-left: 2px solid var(--accent); background: rgba(45,212,191,.06); border-radius: .4rem; }
+.ip-hints ol { margin: .4rem 0; padding-left: 1.2rem; }
+.ip-checks { display: grid; gap: .45rem; }
+.ip-check { display: flex; gap: .55rem; align-items: center; font-size: .92rem; }
+.ip-form { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); align-items: end; }
+.ip-form label { display: grid; gap: .3rem; font-size: .82rem; color: var(--muted); }
+.ip-form .ip-wide { grid-column: 1 / -1; }
+.ip-bar { height: .5rem; border-radius: 999px; background: rgba(255,255,255,.06); overflow: hidden; }
+.ip-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+.ip-focus { margin: 0; }
+.ip-days { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+.ip-day { text-align: left; display: grid; gap: .15rem; padding: .6rem .75rem; border: 1px solid var(--line); border-radius: .8rem; background: rgba(255,255,255,.02); color: inherit; font: inherit; cursor: pointer; }
+.ip-day:hover { border-color: rgba(45,212,191,.45); }
+.ip-day.weekend { background: rgba(56,189,248,.05); }
+.ip-day.done { border-color: rgba(52,211,153,.55); background: rgba(52,211,153,.08); }
+.ip-day.current { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(45,212,191,.35); }
+.ip-day-n { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.ip-day-t { font-size: .88rem; font-weight: 600; }
+.ip-day-m { font-size: .75rem; color: var(--muted); }
+.ip-side { align-self: start; position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; }
+.ip-side-group { padding: 0 .6rem .6rem; display: grid; gap: .2rem; }
+.ip-side-item { display: grid; text-align: left; padding: .45rem .6rem; border-radius: .6rem; border: 1px solid transparent; background: transparent; color: inherit; font: inherit; font-size: .86rem; cursor: pointer; }
+.ip-side-item:hover { background: rgba(255,255,255,.04); }
+.ip-side-item.active { background: rgba(45,212,191,.12); border-color: rgba(45,212,191,.35); }
+.ip-read h3 { margin: .6rem 0 0; font-family: var(--font-display); font-size: 1.05rem; }
+.ip-read pre { background: var(--panel-strong); border: 1px solid var(--line); border-radius: .7rem; padding: .9rem 1rem; overflow-x: auto; font-size: .82rem; line-height: 1.6; }
+.ip-read pre code { background: none; border: 0; padding: 0; }
+.ip-reader { min-width: 0; }
+.interview-prep .prep-stat { display: grid; gap: .1rem; align-content: start; }
+.interview-prep .prep-stat-value { margin-top: 0; }
