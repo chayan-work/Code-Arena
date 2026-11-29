@@ -43,7 +43,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**", "/h2-console/**", "/api/run")
                         .permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/problems", "/api/problems/*", "/api/problems/*/samples")
+                        .requestMatchers(HttpMethod.GET, "/api/problems", "/api/problems/*", "/api/problems/*/samples",
+                                "/api/interview-prep")
                         .permitAll()
                         .anyRequest().authenticated())
                 .headers(h -> h.frameOptions(f -> f.disable()))

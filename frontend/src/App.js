@@ -8,20 +8,33 @@ import Signup from "./pages/Signup";
 import Problems from "./pages/Problems";
 import ProblemDetail from "./pages/ProblemDetail";
 import Dashboard from "./pages/Dashboard";
+import InterviewPrep from "./pages/InterviewPrep";
 import Submissions from "./pages/Submissions";
 import SubmissionDetail from "./pages/SubmissionDetail";
 import SubmitProblem from "./pages/SubmitProblem";
 import AdminProblems from "./pages/AdminProblems";
+import { AlgorithmKnowledgeBase, AlgorithmDetail, AlgorithmRoadmap } from "./pages/Algorithms";
+import { SystemDesignRoadmap, SystemDesignTopic, SystemDesignWorkspace, SystemDesignInterview } from "./pages/SystemDesign";
+import { SystemDesignProvider } from "./context/SystemDesignContext";
 
 export default function App() {
     return (
         <AuthProvider>
+            <SystemDesignProvider>
             <BrowserRouter>
                 <Navbar />
                 <Routes>
                     <Route path="/" element={<Home />} />
                     <Route path="/login" element={<Login />} />
                     <Route path="/signup" element={<Signup />} />
+                    <Route path="/interview-prep" element={<InterviewPrep />} />
+                    <Route path="/system-design" element={<SystemDesignRoadmap />} />
+                    <Route path="/system-design/topic/:topicId" element={<SystemDesignTopic />} />
+                    <Route path="/system-design/workspace" element={<SystemDesignWorkspace />} />
+                    <Route path="/system-design/interview" element={<SystemDesignInterview />} />
+                    <Route path="/algorithms" element={<AlgorithmKnowledgeBase />} />
+                    <Route path="/algorithms/roadmap" element={<AlgorithmRoadmap />} />
+                    <Route path="/algorithms/:slug" element={<AlgorithmDetail />} />
                     <Route path="/problems" element={<Problems />} />
                     <Route path="/problems/new" element={<SubmitProblem />} />
                     <Route path="/admin/problems" element={<AdminProblems />} />
@@ -31,6 +44,7 @@ export default function App() {
                     <Route path="/submissions/:id" element={<SubmissionDetail />} />
                 </Routes>
             </BrowserRouter>
+            </SystemDesignProvider>
         </AuthProvider>
     );
 }

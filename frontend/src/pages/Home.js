@@ -2,30 +2,32 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../api/axios";
 
-const TOPIC_STYLES = {
-    Arrays: "bg-emerald-600",
-    "Binary Search": "bg-cyan-600",
-    "Dynamic Programming": "bg-violet-600",
-    Graphs: "bg-fuchsia-600",
-    Hashing: "bg-orange-600",
-    Heap: "bg-yellow-600 text-slate-950",
-    "Linked List": "bg-amber-600",
-    Matrix: "bg-rose-600",
-    "Prefix Sum": "bg-lime-600 text-slate-950",
-    "Sliding Window": "bg-teal-600",
-    Stack: "bg-indigo-600",
-    Strings: "bg-sky-600",
-    Trees: "bg-pink-600",
+const TOPIC_ACCENTS = {
+    "Arrays + Hashing": "accent-teal",
+    "Two Pointers": "accent-cyan",
+    "Sliding Window": "accent-lime",
+    "Prefix Sum": "accent-amber",
+    "Binary Search": "accent-sky",
+    Stack: "accent-indigo",
+    Heap: "accent-orange",
+    Intervals: "accent-rose",
+    Trees: "accent-emerald",
+    Recursion: "accent-violet",
+    "Linked List": "accent-pink",
 };
 
 export default function Home() {
     const [topics, setTopics] = useState([]);
+    const [summary, setSummary] = useState(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        api.get("/problems")
-            .then((r) => {
-                const counts = r.data.reduce((acc, problem) => {
+        Promise.all([
+            api.get("/problems"),
+            api.get("/interview-prep").catch(() => null),
+        ])
+            .then(([problemsRes, prepRes]) => {
+                const counts = problemsRes.data.reduce((acc, problem) => {
                     acc[problem.topic] = (acc[problem.topic] || 0) + 1;
                     return acc;
                 }, {});
@@ -35,52 +37,66 @@ export default function Home() {
                     .map(([name, count]) => ({
                         name,
                         count,
-                        color: TOPIC_STYLES[name] || "bg-slate-700",
+                        accent: TOPIC_ACCENTS[name] || "accent-slate",
                     }));
 
                 setTopics(topicCards);
+                if (prepRes?.data?.summary) setSummary(prepRes.data.summary);
             })
             .finally(() => setLoading(false));
     }, []);
 
     return (
-        <div className="p-10">
-            <h1 className="text-4xl font-bold mb-2">Welcome to Code Arena</h1>
-            <p className="text-slate-400 mb-8">
-                Sharpen your coding skills with real problems, a real compiler, and instant feedback.
-            </p>
-
-            <div className="flex items-end justify-between gap-4 mb-4">
-                <div>
-                    <h2 className="text-2xl font-semibold">Topics</h2>
-                    <p className="text-slate-400 text-sm mt-1">
-                        Explore the full problem bank by data structure and pattern.
+        <div className="home-page">
+            <section className="home-hero">
+                <div className="home-hero-inner">
+                    <p className="brand-mark">Code Arena</p>
+                    <h1>Train like the interview is tomorrow.</h1>
+                    <p className="lede">
+                        Pattern-first DSA from the Backend Engineer Interview Roadmap — proper problem names,
+                        runnable Java judge, and an 8-week prep path.
                     </p>
+                    <div className="hero-actions">
+                        <Link to="/interview-prep" className="btn-primary">Open Interview Prep</Link>
+                        <Link to="/problems" className="btn-ghost">Browse problems</Link>
+                    </div>
+                    {summary && (
+                        <div className="hero-metrics">
+                            <span>{summary.arenaAvailable} arena problems</span>
+                            <span>{summary.top50Available} of Top 50 ready</span>
+                            <span>{topics.length} patterns</span>
+                        </div>
+                    )}
                 </div>
-                {!loading && (
-                    <Link to="/problems" className="text-emerald-400 hover:underline text-sm">
-                        View all problems
-                    </Link>
-                )}
-            </div>
+            </section>
 
-            {loading ? (
-                <div className="text-slate-400">Loading topics...</div>
-            ) : (
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                    {topics.map((topic) => (
-                        <Link
-                            key={topic.name}
-                            to={`/problems?topic=${encodeURIComponent(topic.name)}`}
-                            className={`${topic.color} hover:opacity-90 rounded-lg p-6 shadow`}
-                        >
-                            <h3 className="text-xl font-bold">{topic.name}</h3>
-                            <p className="text-sm opacity-90 mt-2">{topic.count} problems</p>
-                            <p className="text-sm opacity-80 mt-1">View problems →</p>
-                        </Link>
-                    ))}
+            <section className="page-shell home-topics">
+                <div className="section-head">
+                    <div>
+                        <h2>Practice by pattern</h2>
+                        <p className="muted">Roadmap-aligned topics with canonical interview names.</p>
+                    </div>
+                    <Link to="/interview-prep" className="text-link">Full roadmap →</Link>
                 </div>
-            )}
+
+                {loading ? (
+                    <p className="muted">Loading topics…</p>
+                ) : (
+                    <div className="topic-grid">
+                        {topics.map((topic) => (
+                            <Link
+                                key={topic.name}
+                                to={`/problems?topic=${encodeURIComponent(topic.name)}`}
+                                className={`topic-card ${topic.accent}`}
+                            >
+                                <h3>{topic.name}</h3>
+                                <p>{topic.count} problems</p>
+                                <span>View set →</span>
+                            </Link>
+                        ))}
+                    </div>
+                )}
+            </section>
         </div>
     );
 }

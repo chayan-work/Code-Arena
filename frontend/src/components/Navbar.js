@@ -1,5 +1,5 @@
 import React from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 export default function Navbar() {
@@ -7,34 +7,58 @@ export default function Navbar() {
     const navigate = useNavigate();
 
     return (
-        <nav className="bg-slate-800 px-6 py-3 flex justify-between items-center border-b border-slate-700">
-            <Link to="/" className="text-xl font-bold text-emerald-400">
+        <nav className="site-nav">
+            <Link to="/" className="nav-brand">
                 Code Arena
             </Link>
-            <div className="flex gap-4 items-center">
-                <Link to="/problems" className="hover:text-emerald-400">Problems</Link>
-                {user && <Link to="/problems/new" className="hover:text-emerald-400">Submit Problem</Link>}
-                {user?.role === "ADMIN" && (
-                    <Link to="/admin/problems" className="hover:text-emerald-400 text-amber-400">Moderation</Link>
+            <div className="nav-links">
+                <NavLink to="/interview-prep" className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}>
+                    Interview Prep
+                </NavLink>
+                <NavLink to="/system-design" className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}>
+                    System Design
+                </NavLink>
+                <NavLink to="/algorithms" className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}>
+                    Algorithms
+                </NavLink>
+                <NavLink to="/problems" className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}>
+                    Problems
+                </NavLink>
+                {user && (
+                    <NavLink to="/problems/new" className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}>
+                        Submit
+                    </NavLink>
                 )}
-                {user && <Link to="/submissions" className="hover:text-emerald-400">Submissions</Link>}
-                {user && <Link to="/dashboard" className="hover:text-emerald-400">Dashboard</Link>}
+                {user?.role === "ADMIN" && (
+                    <NavLink to="/admin/problems" className={({ isActive }) => isActive ? "nav-link active nav-admin" : "nav-link nav-admin"}>
+                        Moderation
+                    </NavLink>
+                )}
+                {user && (
+                    <NavLink to="/submissions" className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}>
+                        Submissions
+                    </NavLink>
+                )}
+                {user && (
+                    <NavLink to="/dashboard" className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}>
+                        Dashboard
+                    </NavLink>
+                )}
                 {user ? (
                     <>
-                        <span className="text-slate-300">@{user.username}</span>
+                        <span className="nav-user">@{user.username}</span>
                         <button
+                            type="button"
                             onClick={() => { logout(); navigate("/"); }}
-                            className="bg-red-600 hover:bg-red-700 px-3 py-1 rounded"
+                            className="btn-logout"
                         >
                             Logout
                         </button>
                     </>
                 ) : (
                     <>
-                        <Link to="/login" className="hover:text-emerald-400">Login</Link>
-                        <Link to="/signup" className="bg-emerald-600 hover:bg-emerald-700 px-3 py-1 rounded">
-                            Sign Up
-                        </Link>
+                        <Link to="/login" className="nav-link">Login</Link>
+                        <Link to="/signup" className="btn-primary btn-sm">Sign Up</Link>
                     </>
                 )}
             </div>

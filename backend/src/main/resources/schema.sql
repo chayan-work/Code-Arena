@@ -22,6 +22,8 @@ CREATE TABLE problems (
     sample_output TEXT,
     starter_code TEXT,
     status VARCHAR(20) NOT NULL DEFAULT 'APPROVED',
+    leetcode_url VARCHAR(500),
+    external_only BOOLEAN NOT NULL DEFAULT FALSE,
     created_by BIGINT
 );
 

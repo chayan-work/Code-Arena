@@ -41,6 +41,13 @@ public class Problem {
     @Builder.Default
     private String status = "APPROVED"; // PENDING, APPROVED, REJECTED
 
+    @Column(name = "leetcode_url", length = 500)
+    private String leetcodeUrl;
+
+    @Column(name = "external_only", nullable = false)
+    @Builder.Default
+    private boolean externalOnly = false;
+
     @Column(name = "created_by")
     private Long createdBy; // user id of submitter; null for seeded problems
 }

@@ -6,6 +6,7 @@ import com.codearena.repository.ProblemRepository;
 import com.codearena.repository.TestCaseRepository;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,10 +16,13 @@ import java.util.List;
 import java.util.Random;
 
 @Component
+@Order(1)
 public class ProblemBankSeeder implements ApplicationRunner {
 
-    private static final int VARIANTS_PER_FAMILY = 40;
+    /** One canonical problem per family — interview-prep quality over volume. */
+    private static final int VARIANTS_PER_FAMILY = 1;
     private static final int TARGET_PROBLEM_COUNT = 33 * VARIANTS_PER_FAMILY;
+    private static final String SEED_VERSION_MARKER = "Two Sum";
 
     private final ProblemRepository problemRepository;
     private final TestCaseRepository testCaseRepository;
@@ -31,7 +35,9 @@ public class ProblemBankSeeder implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
-        if (problemRepository.count() >= TARGET_PROBLEM_COUNT) {
+        boolean alreadySeeded = problemRepository.count() >= TARGET_PROBLEM_COUNT
+                && problemRepository.findAll().stream().anyMatch(p -> SEED_VERSION_MARKER.equals(p.getTitle()));
+        if (alreadySeeded) {
             return;
         }
 
@@ -121,7 +127,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                 twoSumUniqueCase(rnd, 6 + (variant % 4), -12, 18, false),
                 twoSumUniqueCase(rnd, 8 + (variant % 5), -25, 30, false));
 
-        return problem("Two Sum Drill " + pad(variant),
+        return problem("Two Sum",
                 """
                         Given an integer array nums and an integer target, return the 0-based indices of the two
                         numbers such that they add up to target. Exactly one valid answer exists.
@@ -133,7 +139,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                         Output format:
                         Print the two indices in increasing order.
                         """,
-                "Easy", "Arrays",
+                "Easy", "Arrays + Hashing",
                 """
                         2 <= n <= 10^4
                         -10^9 <= nums[i] <= 10^9
@@ -150,7 +156,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                 arrayIntResultCase(new int[] { 5, -2, 3, 4, -1, 2 }, false, this::maxSubArray),
                 arrayIntResultCase(new int[] { -10, 2, 3, -2, 5, -20, 8, 9 }, false, this::maxSubArray));
 
-        return problem("Maximum Subarray Lab " + pad(variant),
+        return problem("Maximum Subarray",
                 """
                         Find the contiguous subarray with the largest sum and return that sum.
 
@@ -160,7 +166,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                         Output format:
                         Print the maximum subarray sum.
                         """,
-                "Medium", "Arrays",
+                "Medium", "Arrays + Hashing",
                 """
                         1 <= n <= 10^5
                         -10^4 <= nums[i] <= 10^4
@@ -176,7 +182,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                 arrayArrayResultCase(new int[] { 4, 2, 4, 0, 0, 3 }, false, this::moveZeroes),
                 arrayArrayResultCase(new int[] { 1, 2, 3, 4 }, false, this::moveZeroes));
 
-        return problem("Move Zeroes Workshop " + pad(variant),
+        return problem("Move Zeroes",
                 """
                         Move all zeroes in the array to the end while keeping the relative order of non-zero values.
 
@@ -186,7 +192,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                         Output format:
                         Print the transformed array.
                         """,
-                "Easy", "Arrays",
+                "Easy", "Two Pointers",
                 """
                         1 <= n <= 10^4
                         -2^31 <= nums[i] <= 2^31 - 1
@@ -202,7 +208,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                 arrayBooleanCase(new int[] { -1, -2, -3, -4, -5 }, false, this::containsDuplicate),
                 arrayBooleanCase(new int[] { 9, 8, 7, 6, 5, 4, 3, 2, 1, 9 }, false, this::containsDuplicate));
 
-        return problem("Contains Duplicate Check " + pad(variant),
+        return problem("Contains Duplicate",
                 """
                         Return true if any value appears at least twice in the array, otherwise return false.
 
@@ -212,7 +218,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                         Output format:
                         Print true or false.
                         """,
-                "Easy", "Hashing",
+                "Easy", "Arrays + Hashing",
                 """
                         1 <= n <= 10^5
                         -10^9 <= nums[i] <= 10^9
@@ -228,7 +234,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                 arrayIntResultCase(new int[] { 2, 4, 1, 7 }, false, this::maxProfit),
                 arrayIntResultCase(new int[] { 3, 2, 6, 5, 0, 3 }, false, this::maxProfit));
 
-        return problem("Best Stock Profit " + pad(variant),
+        return problem("Best Time to Buy and Sell Stock",
                 """
                         You may buy the stock once and sell it once later. Return the maximum profit, or 0 if no
                         profitable transaction exists.
@@ -239,7 +245,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                         Output format:
                         Print the maximum profit.
                         """,
-                "Easy", "Arrays",
+                "Easy", "Sliding Window",
                 """
                         1 <= n <= 10^5
                         0 <= prices[i] <= 10^4
@@ -261,7 +267,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                 new SeedTestCase(binarySearchInput(new int[] { -9, -4, -1, 3, 8 }, -9), "0", false),
                 new SeedTestCase(binarySearchInput(new int[] { -9, -4, -1, 3, 8 }, 7), "-1", false));
 
-        return problem("Binary Search Basics " + pad(variant),
+        return problem("Binary Search",
                 """
                         Given a sorted array and a target, return its index or -1 if it is missing.
 
@@ -288,7 +294,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                 rotateArrayCase(new int[] { 1, 2, 3, 4 }, 4, false),
                 rotateArrayCase(new int[] { 9, 8, 7, 6, 5 }, 12, false));
 
-        return problem("Rotate Array Drill " + pad(variant),
+        return problem("Rotate Array",
                 """
                         Rotate the array to the right by k steps.
 
@@ -299,7 +305,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                         Output format:
                         Print the rotated array.
                         """,
-                "Medium", "Arrays",
+                "Medium", "Arrays + Hashing",
                 """
                         1 <= n <= 10^5
                         0 <= k <= 10^9
@@ -315,7 +321,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                 arrayArrayResultCase(new int[] { 2, 3, 0, 4 }, false, this::productExceptSelf),
                 arrayArrayResultCase(new int[] { 1, 1, 1, 1, 1 }, false, this::productExceptSelf));
 
-        return problem("Product Except Self " + pad(variant),
+        return problem("Product of Array Except Self",
                 """
                         For each index, return the product of every other element in the array.
 
@@ -325,7 +331,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                         Output format:
                         Print the result array.
                         """,
-                "Medium", "Arrays",
+                "Medium", "Arrays + Hashing",
                 """
                         2 <= n <= 10^5
                         Values are chosen so intermediate products stay within 32-bit signed range.
@@ -341,7 +347,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                 rangeSumCase(new int[] { 5, 4, 3, 2, 1 }, 2, 4, false),
                 rangeSumCase(new int[] { 10, -10, 10, -10, 10 }, 0, 4, false));
 
-        return problem("Range Sum Query Lite " + pad(variant),
+        return problem("Range Sum Query — Immutable",
                 """
                         Return the sum of the array values from index left to index right inclusive.
 
@@ -368,7 +374,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                 minSizeSubarrayCase(11, new int[] { 1, 2, 3, 4, 5 }, false),
                 minSizeSubarrayCase(15, new int[] { 5, 1, 3, 5, 10, 7, 4, 9, 2, 8 }, false));
 
-        return problem("Minimum Size Subarray Sum " + pad(variant),
+        return problem("Minimum Size Subarray Sum",
                 """
                         Find the smallest length of a contiguous subarray whose sum is at least target. Return 0 if
                         no such subarray exists.
@@ -397,7 +403,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                 stringStringCase("codearena", false, this::reverseString),
                 stringStringCase(randomLowercase(randomFor(11, variant), 8), false, this::reverseString));
 
-        return problem("Reverse String Practice " + pad(variant),
+        return problem("Reverse String",
                 """
                         Return the reversed version of the given lowercase string.
 
@@ -406,7 +412,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                         Output format:
                         Print the reversed string.
                         """,
-                "Easy", "Strings",
+                "Easy", "Two Pointers",
                 """
                         1 <= |s| <= 10^5
                         s contains lowercase English letters only.
@@ -426,7 +432,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                 twoStringBooleanCase(sorted, altered, false, this::isAnagram),
                 twoStringBooleanCase("aabbcc", "abcabc", false, this::isAnagram));
 
-        return problem("Valid Anagram Review " + pad(variant),
+        return problem("Valid Anagram",
                 """
                         Return true if t is an anagram of s, otherwise return false.
 
@@ -436,7 +442,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                         Output format:
                         Print true or false.
                         """,
-                "Easy", "Strings",
+                "Easy", "Arrays + Hashing",
                 """
                         1 <= |s|, |t| <= 5 * 10^4
                         s and t contain lowercase English letters only.
@@ -454,7 +460,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                 stringArrayCase(new String[] { "code" + suffixLetter(variant), "coding", "coder" }, false,
                         this::longestCommonPrefix));
 
-        return problem("Longest Common Prefix " + pad(variant),
+        return problem("Longest Common Prefix",
                 """
                         Return the longest common prefix shared by all words. Print an empty line if no common prefix
                         exists.
@@ -465,7 +471,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                         Output format:
                         Print the longest common prefix.
                         """,
-                "Easy", "Strings",
+                "Easy", "Arrays + Hashing",
                 """
                         1 <= m <= 200
                         1 <= |word| <= 200
@@ -481,7 +487,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                 stringIntCase("z", false, this::firstUniqChar),
                 stringIntCase("abacabad" + suffixLetter(variant), false, this::firstUniqChar));
 
-        return problem("First Unique Character " + pad(variant),
+        return problem("First Unique Character in a String",
                 """
                         Return the index of the first non-repeating character in the string, or -1 if every character
                         repeats.
@@ -491,7 +497,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                         Output format:
                         Print the first unique index or -1.
                         """,
-                "Easy", "Strings",
+                "Easy", "Arrays + Hashing",
                 """
                         1 <= |s| <= 10^5
                         s contains lowercase English letters only.
@@ -507,7 +513,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                 stringIntCase("dvdf", false, this::lengthOfLongestSubstring),
                 stringIntCase("abba" + suffixLetter(variant), false, this::lengthOfLongestSubstring));
 
-        return problem("Longest Unique Substring " + pad(variant),
+        return problem("Longest Substring Without Repeating Characters",
                 """
                         Return the length of the longest substring that contains no repeated characters.
 
@@ -532,7 +538,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                 stringBooleanCase("(((", false, this::isValidParentheses),
                 stringBooleanCase("([{}]){}[]", false, this::isValidParentheses));
 
-        return problem("Valid Parentheses " + pad(variant),
+        return problem("Valid Parentheses",
                 """
                         Return true if every bracket is closed in the correct order.
 
@@ -558,7 +564,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                 arrayArrayResultCase(new int[] { 1, 5, 3, 6, 8, 2, variant + 9 }, false,
                         this::nextGreaterElementsRight));
 
-        return problem("Next Greater Element " + pad(variant),
+        return problem("Next Greater Element I",
                 """
                         For each array value, find the first greater value to its right. If no such value exists,
                         print -1 for that index.
@@ -585,7 +591,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                 arrayArrayResultCase(new int[] { 65, 65, 66, 64, 70, 68, 72 + (variant % 20) }, false,
                         this::dailyTemperatures));
 
-        return problem("Daily Temperatures " + pad(variant),
+        return problem("Daily Temperatures",
                 """
                         For each day, return how many days you must wait until a warmer temperature appears. Return 0
                         if there is no future warmer day.
@@ -612,7 +618,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                 intIntCase(10, false, this::fib),
                 intIntCase(20, false, this::fib));
 
-        return problem("Fibonacci Number " + pad(variant),
+        return problem("Fibonacci Number",
                 """
                         Return F(n) where F(0)=0, F(1)=1, and F(n)=F(n-1)+F(n-2).
 
@@ -621,7 +627,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                         Output format:
                         Print F(n).
                         """,
-                "Easy", "Dynamic Programming",
+                "Easy", "Recursion",
                 """
                         0 <= n <= 30
                         """,
@@ -636,7 +642,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                 intIntCase(10, false, this::climbStairs),
                 intIntCase(15, false, this::climbStairs));
 
-        return problem("Climbing Stairs " + pad(variant),
+        return problem("Climbing Stairs",
                 """
                         You may climb either 1 or 2 steps at a time. Return the number of distinct ways to reach the
                         top.
@@ -646,7 +652,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                         Output format:
                         Print the number of ways.
                         """,
-                "Easy", "Dynamic Programming",
+                "Easy", "Recursion",
                 """
                         1 <= n <= 45
                         """,
@@ -662,7 +668,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                 arrayIntResultCase(new int[] { variant, 2, 2, 1 }, false, this::minCostClimbingStairs),
                 arrayIntResultCase(new int[] { 5, 6 }, false, this::minCostClimbingStairs));
 
-        return problem("Min Cost Climbing Stairs " + pad(variant),
+        return problem("Min Cost Climbing Stairs",
                 """
                         Each value is the cost to step on that stair. You may start from step 0 or step 1 and can
                         move up 1 or 2 steps at a time. Return the minimum total cost to reach the top.
@@ -673,7 +679,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                         Output format:
                         Print the minimum cost.
                         """,
-                "Easy", "Dynamic Programming",
+                "Easy", "Recursion",
                 """
                         2 <= n <= 10^5
                         0 <= cost[i] <= 10^4
@@ -689,7 +695,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                 arrayIntResultCase(new int[] { 2, 1, 1, 2 }, false, this::houseRobber),
                 arrayIntResultCase(new int[] { variant, 3, 1, 3, 100 }, false, this::houseRobber));
 
-        return problem("House Robber " + pad(variant),
+        return problem("House Robber",
                 """
                         You cannot rob two adjacent houses. Return the maximum money you can rob.
 
@@ -699,7 +705,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                         Output format:
                         Print the maximum amount.
                         """,
-                "Medium", "Dynamic Programming",
+                "Medium", "Recursion",
                 """
                         1 <= n <= 10^5
                         0 <= nums[i] <= 10^4
@@ -716,7 +722,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                         this::diagonalSum),
                 matrixIntCase(new int[][] { { variant, 2, 3 }, { 4, 5, 6 }, { 7, 8, 9 } }, false, this::diagonalSum));
 
-        return problem("Matrix Diagonal Sum " + pad(variant),
+        return problem("Matrix Diagonal Sum",
                 """
                         Return the sum of the primary and secondary diagonals of the square matrix. Do not double-count
                         the center cell.
@@ -727,7 +733,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                         Output format:
                         Print the diagonal sum.
                         """,
-                "Easy", "Matrix",
+                "Easy", "Arrays + Hashing",
                 """
                         1 <= n <= 200
                         """,
@@ -747,7 +753,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                         21 + variant,
                         false, this::searchMatrix));
 
-        return problem("Search 2D Matrix " + pad(variant),
+        return problem("Search a 2D Matrix",
                 """
                         The rows are sorted left-to-right and the first value of each row is greater than the last
                         value of the previous row. Return true if the target exists.
@@ -759,7 +765,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                         Output format:
                         Print true or false.
                         """,
-                "Medium", "Matrix",
+                "Medium", "Binary Search",
                 """
                         1 <= rows, cols <= 200
                         Matrix values are sorted in row-major order.
@@ -777,7 +783,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                 matrixArrayCase(new int[][] { { variant, 2 }, { 3, 4 }, { 5, 6 }, { 7, 8 } }, false,
                         this::spiralOrder));
 
-        return problem("Spiral Matrix Tour " + pad(variant),
+        return problem("Spiral Matrix",
                 """
                         Return the matrix values in clockwise spiral order.
 
@@ -787,7 +793,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                         Output format:
                         Print the spiral traversal.
                         """,
-                "Medium", "Matrix",
+                "Medium", "Arrays + Hashing",
                 """
                         1 <= rows, cols <= 100
                         """,
@@ -802,7 +808,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                 arrayArrayResultCase(new int[] { 9, 8, 7, 6 }, false, this::reverseArray),
                 arrayArrayResultCase(new int[] { 5, 5, 4, 4, 3 }, false, this::reverseArray));
 
-        return problem("Reverse Linked List " + pad(variant),
+        return problem("Reverse Linked List",
                 """
                         Reverse a singly linked list and print the resulting node values from head to tail.
 
@@ -828,7 +834,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                 arrayIntResultCase(new int[] { 9, 8 }, false, this::middleNodeValue),
                 arrayIntResultCase(new int[] { 4, 7, 1, 9, 2, 6, 8, 3 }, false, this::middleNodeValue));
 
-        return problem("Middle of Linked List " + pad(variant),
+        return problem("Middle of the Linked List",
                 """
                         Return the value of the middle node of the linked list. If there are two middle nodes, use the
                         second middle.
@@ -855,7 +861,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                 mergeListsCase(new int[] {}, new int[] { 2, 5, 9 }, false),
                 mergeListsCase(new int[] { -3, 0, 7 }, new int[] { -2, 4, 8, 10 }, false));
 
-        return problem("Merge Two Sorted Lists " + pad(variant),
+        return problem("Merge Two Sorted Lists",
                 """
                         Merge two sorted linked lists into one sorted linked list and print the merged values.
 
@@ -884,7 +890,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                 treeIntCase(new String[] { "1", "2", "null", "3", "null", "null", "null", "4" }, false,
                         this::maxDepthTokens));
 
-        return problem("Maximum Depth of Binary Tree " + pad(variant),
+        return problem("Maximum Depth of Binary Tree",
                 """
                         Return the maximum depth of the binary tree.
 
@@ -910,7 +916,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                 treeArrayCase(new String[] { "5", "3", "8", "1", "4", "7", "9" }, false, this::inorderTokens),
                 treeArrayCase(new String[] { "2", "1", "3", "null", "null", "null", "4" }, false, this::inorderTokens));
 
-        return problem("Binary Tree Inorder Traversal " + pad(variant),
+        return problem("Binary Tree Inorder Traversal",
                 """
                         Return the inorder traversal of the binary tree.
 
@@ -936,7 +942,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                 sameTreeCase(new String[] { "5", "3", "7" }, new String[] { "5", "3", "8" }, false),
                 sameTreeCase(new String[] { "1", "2", "3", "4" }, new String[] { "1", "2", "3", "null", "4" }, false));
 
-        return problem("Same Tree " + pad(variant),
+        return problem("Same Tree",
                 """
                         Return true if the two binary trees are structurally identical and contain the same values.
 
@@ -964,7 +970,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                 arrayIntResultCase(new int[] { 10, 4, 2, 10 }, false, this::lastStoneWeight),
                 arrayIntResultCase(new int[] { 9, 3, 2, 10, 7, 1 }, false, this::lastStoneWeight));
 
-        return problem("Last Stone Weight " + pad(variant),
+        return problem("Last Stone Weight",
                 """
                         Repeatedly smash the two heaviest stones together. Return the weight of the final remaining
                         stone, or 0 if none remain.
@@ -991,7 +997,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                 gridIntCase(new String[] { "101", "010", "101" }, false, this::numberOfIslands),
                 gridIntCase(new String[] { "111", "010", "1" + (variant % 2) + "1" }, false, this::numberOfIslands));
 
-        return problem("Number of Islands " + pad(variant),
+        return problem("Number of Islands",
                 """
                         Count the number of islands in the grid. Cells with value 1 are land, 0 are water, and
                         islands connect horizontally or vertically.
@@ -1002,7 +1008,7 @@ public class ProblemBankSeeder implements ApplicationRunner {
                         Output format:
                         Print the number of islands.
                         """,
-                "Medium", "Graphs",
+                "Medium", "Trees",
                 """
                         1 <= rows, cols <= 200
                         Grid rows contain only 0 and 1 characters.

@@ -1,0 +1,236 @@
+{
+  "version": "2.0.0",
+  "source": "Code Arena - Algorithms Knowledge Base",
+  "studyFlow": [
+    "Overview",
+    "Intuition",
+    "Brute Force → Optimized",
+    "Interactive Diagram",
+    "Complexity",
+    "Variants & Practice",
+    "Interview Patterns",
+    "Code",
+    "All Practice Problems",
+    "Pitfalls & Revision"
+  ],
+  "categories": [
+    {
+      "id": "arrays",
+      "name": "Arrays",
+      "description": "Build pattern recognition with contiguous data.",
+      "algorithms": [
+        "two-pointers",
+        "sliding-window",
+        "prefix-sum",
+        "kadane",
+        "dutch-national-flag"
+      ]
+    },
+    {
+      "id": "hashing",
+      "name": "Hashing",
+      "description": "Trade memory for constant-time lookups.",
+      "algorithms": [
+        "hash-map-patterns"
+      ]
+    },
+    {
+      "id": "searching-sorting",
+      "name": "Searching & Sorting",
+      "description": "Halve the search space and order data for greedy/two-pointer follow-ups.",
+      "algorithms": [
+        "binary-search",
+        "sorting"
+      ]
+    },
+    {
+      "id": "strings",
+      "name": "Strings",
+      "description": "Matching, hashing, and sequence processing.",
+      "algorithms": [
+        "kmp",
+        "rabin-karp",
+        "z-algorithm",
+        "manacher",
+        "trie-matching"
+      ]
+    },
+    {
+      "id": "linked-lists",
+      "name": "Linked Lists",
+      "description": "Pointer movement, rewiring, and cycle reasoning.",
+      "algorithms": [
+        "reverse-linked-list",
+        "cycle-detection",
+        "merge-linked-lists",
+        "reverse-k-group"
+      ]
+    },
+    {
+      "id": "stacks-queues",
+      "name": "Stacks & Queues",
+      "description": "Ordering, monotonic state, and breadth-first worklists.",
+      "algorithms": [
+        "monotonic-stack",
+        "deque",
+        "min-stack"
+      ]
+    },
+    {
+      "id": "recursion",
+      "name": "Recursion",
+      "description": "Model a problem as smaller copies of itself.",
+      "algorithms": [
+        "recursion-basics"
+      ]
+    },
+    {
+      "id": "trees",
+      "name": "Trees",
+      "description": "Recursive structure, traversal, and tree state.",
+      "algorithms": [
+        "tree-dfs",
+        "tree-bfs",
+        "lowest-common-ancestor",
+        "tree-dp",
+        "segment-tree"
+      ]
+    },
+    {
+      "id": "bst",
+      "name": "BST",
+      "description": "Use ordering to prune tree search.",
+      "algorithms": [
+        "bst-search",
+        "bst-insert"
+      ]
+    },
+    {
+      "id": "heap",
+      "name": "Heap",
+      "description": "Prioritize the next most useful item.",
+      "algorithms": [
+        "heap-priority-queue"
+      ]
+    },
+    {
+      "id": "graphs",
+      "name": "Graphs",
+      "description": "Explore connectivity, shortest paths, and ordering.",
+      "algorithms": [
+        "graph-bfs",
+        "graph-dfs",
+        "bipartite-check",
+        "dijkstra",
+        "bellman-ford",
+        "floyd-warshall",
+        "mst",
+        "topological-sort"
+      ]
+    },
+    {
+      "id": "dynamic-programming",
+      "name": "Dynamic Programming",
+      "description": "Turn repeated subproblems into reusable state.",
+      "algorithms": [
+        "linear-dp",
+        "knapsack-01",
+        "unbounded-knapsack",
+        "lis",
+        "lcs",
+        "grid-dp",
+        "interval-dp",
+        "bitmask-dp",
+        "digit-dp",
+        "tree-dp"
+      ]
+    },
+    {
+      "id": "greedy",
+      "name": "Greedy",
+      "description": "Make a locally safe choice with a proof of global value.",
+      "algorithms": [
+        "interval-scheduling",
+        "activity-selection",
+        "huffman-coding"
+      ]
+    },
+    {
+      "id": "backtracking",
+      "name": "Backtracking",
+      "description": "Explore choices, prune impossible branches, and undo.",
+      "algorithms": [
+        "permutations",
+        "subsets-combinations",
+        "n-queens",
+        "sudoku"
+      ]
+    },
+    {
+      "id": "bit-manipulation",
+      "name": "Bit Manipulation",
+      "description": "Use binary representation for compact state and fast operations.",
+      "algorithms": [
+        "bit-tricks"
+      ]
+    },
+    {
+      "id": "math",
+      "name": "Math & Number Theory",
+      "description": "GCD, primes, modular arithmetic, and counting.",
+      "algorithms": [
+        "number-theory"
+      ]
+    },
+    {
+      "id": "segment-tree",
+      "name": "Segment Tree",
+      "description": "Answer range queries while supporting updates.",
+      "algorithms": [
+        "segment-tree"
+      ]
+    },
+    {
+      "id": "fenwick-tree",
+      "name": "Fenwick Tree",
+      "description": "Compact prefix aggregates with logarithmic updates.",
+      "algorithms": [
+        "fenwick-tree"
+      ]
+    },
+    {
+      "id": "trie",
+      "name": "Trie",
+      "description": "Index strings by shared prefixes.",
+      "algorithms": [
+        "trie-matching"
+      ]
+    },
+    {
+      "id": "union-find",
+      "name": "Union Find",
+      "description": "Maintain connected components as edges arrive.",
+      "algorithms": [
+        "union-find"
+      ]
+    },
+    {
+      "id": "heavy-light",
+      "name": "Heavy Light Decomposition",
+      "description": "Reduce tree path queries to range queries.",
+      "algorithms": [
+        "heavy-light-decomposition"
+      ]
+    },
+    {
+      "id": "advanced-graphs",
+      "name": "Advanced Graph Algorithms",
+      "description": "Scale shortest paths and connectivity techniques.",
+      "algorithms": [
+        "scc",
+        "bridges-articulation",
+        "sparse-table"
+      ]
+    }
+  ]
+}

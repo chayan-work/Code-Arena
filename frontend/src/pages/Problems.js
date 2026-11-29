@@ -1,27 +1,32 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
 
-const DIFF_COLORS = {
-    Easy: "text-emerald-400",
-    Medium: "text-amber-400",
-    Hard: "text-rose-400",
+const DIFF = {
+    Easy: "diff-easy",
+    Medium: "diff-medium",
+    Hard: "diff-hard",
 };
 
 export default function Problems() {
     const { user } = useAuth();
     const [params, setParams] = useSearchParams();
     const topic = params.get("topic");
+    const difficulty = params.get("difficulty");
+    const q = params.get("q") || "";
     const [problems, setProblems] = useState([]);
     const [allTopics, setAllTopics] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [search, setSearch] = useState(q);
 
     useEffect(() => {
         api.get("/problems")
             .then((r) => {
-                const topics = [...new Set(r.data.map((problem) => problem.topic))].sort((a, b) => a.localeCompare(b));
+                const topics = [...new Set(r.data.map((problem) => problem.topic))].sort((a, b) =>
+                    a.localeCompare(b)
+                );
                 setAllTopics(topics);
             })
             .catch(() => { });
@@ -37,34 +42,57 @@ export default function Problems() {
             .finally(() => setLoading(false));
     }, [topic]);
 
+    useEffect(() => {
+        setSearch(q);
+    }, [q]);
+
+    const filtered = useMemo(() => {
+        return problems.filter((p) => {
+            if (difficulty && p.difficulty !== difficulty) return false;
+            if (q && !p.title.toLowerCase().includes(q.toLowerCase())) return false;
+            return true;
+        });
+    }, [problems, difficulty, q]);
+
+    const updateParam = (key, value) => {
+        const next = new URLSearchParams(params);
+        if (!value) next.delete(key);
+        else next.set(key, value);
+        setParams(next);
+    };
+
     return (
-        <div className="p-8 max-w-5xl mx-auto">
-            <div className="flex items-start justify-between mb-2">
-                <h1 className="text-3xl font-bold">
-                    Problems {topic && <span className="text-emerald-400">/ {topic}</span>}
-                </h1>
-                {user && (
-                    <Link
-                        to="/problems/new"
-                        className="bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded text-sm font-semibold"
-                    >+ Submit a Problem</Link>
-                )}
+        <div className="page-shell">
+            <div className="section-head mb-6">
+                <div>
+                    <h1 className="page-title">
+                        Problems {topic && <span className="title-accent">/ {topic}</span>}
+                    </h1>
+                    <p className="muted">Canonical interview names, grouped by roadmap patterns.</p>
+                </div>
+                <div className="flex gap-2">
+                    <Link to="/interview-prep" className="btn-ghost">Interview Prep</Link>
+                    {user && (
+                        <Link to="/problems/new" className="btn-primary">+ Submit a Problem</Link>
+                    )}
+                </div>
             </div>
-            <p className="text-slate-400 mb-6">Pick a problem and start coding.</p>
 
             {allTopics.length > 0 && (
-                <div className="flex flex-wrap gap-2 mb-6">
+                <div className="chip-filters mb-5">
                     <button
-                        onClick={() => setParams({})}
-                        className={`px-3 py-1.5 rounded-full text-sm border ${!topic ? "bg-emerald-600 border-emerald-600" : "bg-slate-800 border-slate-700"}`}
+                        type="button"
+                        onClick={() => updateParam("topic", null)}
+                        className={`filter-chip ${!topic ? "active" : ""}`}
                     >
-                        All Topics
+                        All Patterns
                     </button>
                     {allTopics.map((name) => (
                         <button
                             key={name}
-                            onClick={() => setParams({ topic: name })}
-                            className={`px-3 py-1.5 rounded-full text-sm border ${topic === name ? "bg-emerald-600 border-emerald-600" : "bg-slate-800 border-slate-700"}`}
+                            type="button"
+                            onClick={() => updateParam("topic", name)}
+                            className={`filter-chip ${topic === name ? "active" : ""}`}
                         >
                             {name}
                         </button>
@@ -72,36 +100,75 @@ export default function Problems() {
                 </div>
             )}
 
-            {loading && <div className="text-slate-400">Loading...</div>}
-            {error && <div className="text-red-400">{error}</div>}
+            <div className="prep-filters mb-5">
+                <input
+                    className="search-input"
+                    placeholder="Search by name…"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    onKeyDown={(e) => {
+                        if (e.key === "Enter") updateParam("q", search.trim() || null);
+                    }}
+                />
+                <select
+                    className="filter-select"
+                    value={difficulty || ""}
+                    onChange={(e) => updateParam("difficulty", e.target.value || null)}
+                >
+                    <option value="">All difficulties</option>
+                    <option value="Easy">Easy</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Hard">Hard</option>
+                </select>
+                <button
+                    type="button"
+                    className="btn-ghost"
+                    onClick={() => updateParam("q", search.trim() || null)}
+                >
+                    Search
+                </button>
+            </div>
 
-            <div className="bg-slate-800 rounded-lg overflow-hidden">
-                <table className="w-full text-left">
-                    <thead className="bg-slate-700">
+            {loading && <p className="muted">Loading…</p>}
+            {error && <p className="text-rose-400">{error}</p>}
+
+            <div className="table-wrap panel">
+                <table className="data-table">
+                    <thead>
                         <tr>
-                            <th className="p-3">#</th>
-                            <th className="p-3">Title</th>
-                            <th className="p-3">Topic</th>
-                            <th className="p-3">Difficulty</th>
+                            <th className="w-14">#</th>
+                            <th>Title</th>
+                            <th>Pattern</th>
+                            <th>Difficulty</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {problems.map((p) => (
-                            <tr key={p.id} className="border-t border-slate-700 hover:bg-slate-700/50">
-                                <td className="p-3 text-slate-400">{p.id}</td>
-                                <td className="p-3">
-                                    <Link to={`/problems/${p.id}`} className="text-emerald-400 hover:underline">
-                                        {p.title}
-                                    </Link>
+                        {filtered.map((p) => (
+                            <tr key={p.id}>
+                                <td className="muted">{p.id}</td>
+                                <td>
+                                    {p.externalOnly && p.leetcodeUrl ? (
+                                        <a href={p.leetcodeUrl} target="_blank" rel="noreferrer" className="problem-title-link">
+                                            {p.title} ↗
+                                        </a>
+                                    ) : (
+                                        <Link to={`/problems/${p.id}`} className="problem-title-link">
+                                            {p.title}
+                                        </Link>
+                                    )}
                                 </td>
-                                <td className="p-3 text-slate-300">{p.topic}</td>
-                                <td className={`p-3 font-semibold ${DIFF_COLORS[p.difficulty] || ""}`}>
-                                    {p.difficulty}
+                                <td className="muted">{p.topic}</td>
+                                <td>
+                                    <span className={`diff-tag ${DIFF[p.difficulty] || ""}`}>
+                                        {p.difficulty}
+                                    </span>
                                 </td>
                             </tr>
                         ))}
-                        {!loading && problems.length === 0 && (
-                            <tr><td colSpan="4" className="p-6 text-center text-slate-400">No problems found.</td></tr>
+                        {!loading && filtered.length === 0 && (
+                            <tr>
+                                <td colSpan="4" className="empty-state">No problems found.</td>
+                            </tr>
                         )}
                     </tbody>
                 </table>

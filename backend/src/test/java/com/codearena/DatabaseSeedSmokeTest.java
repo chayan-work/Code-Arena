@@ -16,7 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest
 class DatabaseSeedSmokeTest {
 
-    private static final int EXPECTED_PROBLEMS = 33 * 40;
+    private static final int EXPECTED_CORE_PROBLEMS = 33;
     private static final int EXPECTED_TEST_CASES_PER_PROBLEM = 5;
     private static final int EXPECTED_SAMPLE_TEST_CASES_PER_PROBLEM = 2;
     private static final int EXPECTED_HIDDEN_TEST_CASES_PER_PROBLEM = 3;
@@ -29,10 +29,14 @@ class DatabaseSeedSmokeTest {
 
     @Test
     void initializesSchemaAndSeedsProblemTestCases() {
-        assertThat(problemRepository.count()).isEqualTo(EXPECTED_PROBLEMS);
-        assertThat(testCaseRepository.count()).isEqualTo(EXPECTED_PROBLEMS * EXPECTED_TEST_CASES_PER_PROBLEM);
+        List<Problem> coreProblems = problemRepository.findAll().stream()
+                .filter(problem -> !problem.isExternalOnly())
+                .toList();
+        assertThat(coreProblems).hasSize(EXPECTED_CORE_PROBLEMS);
+        assertThat(problemRepository.findAll().stream().filter(Problem::isExternalOnly)).isNotEmpty();
+        assertThat(testCaseRepository.count()).isEqualTo(EXPECTED_CORE_PROBLEMS * EXPECTED_TEST_CASES_PER_PROBLEM);
 
-        Problem problem = problemRepository.findAll().get(0);
+        Problem problem = coreProblems.get(0);
         List<TestCase> allTestCases = testCaseRepository.findByProblemId(problem.getId());
         List<TestCase> sampleTestCases = testCaseRepository.findByProblemIdAndIsSample(problem.getId(), true);
         List<TestCase> hiddenTestCases = testCaseRepository.findByProblemIdAndIsSample(problem.getId(), false);
@@ -50,12 +54,29 @@ class DatabaseSeedSmokeTest {
     }
 
     @Test
+    void problemTitlesUseCanonicalInterviewNames() {
+        List<String> titles = problemRepository.findAll().stream().map(Problem::getTitle).toList();
+        assertThat(titles).contains(
+                "Two Sum",
+                "Valid Anagram",
+                "Best Time to Buy and Sell Stock",
+                "Longest Substring Without Repeating Characters",
+                "Daily Temperatures",
+                "Reverse Linked List",
+                "Number of Islands");
+        assertThat(titles).noneMatch(title -> title.contains("Drill")
+                || title.contains("Workshop")
+                || title.contains("Lab ")
+                || title.matches(".*\\d{2}$"));
+    }
+
+    @Test
     void dailyTemperatureTestCasesStayWithinDeclaredConstraints() {
         List<Problem> dailyTemperatureProblems = problemRepository.findAll().stream()
-                .filter(problem -> problem.getTitle().startsWith("Daily Temperatures"))
+                .filter(problem -> "Daily Temperatures".equals(problem.getTitle()))
                 .toList();
 
-        assertThat(dailyTemperatureProblems).hasSize(40);
+        assertThat(dailyTemperatureProblems).hasSize(1);
 
         for (Problem problem : dailyTemperatureProblems) {
             assertThat(testCaseRepository.findByProblemId(problem.getId()))
@@ -66,10 +87,10 @@ class DatabaseSeedSmokeTest {
     @Test
     void twoSumTestCasesHaveExactlyOneDeclaredAnswer() {
         List<Problem> twoSumProblems = problemRepository.findAll().stream()
-                .filter(problem -> problem.getTitle().startsWith("Two Sum Drill"))
+                .filter(problem -> "Two Sum".equals(problem.getTitle()))
                 .toList();
 
-        assertThat(twoSumProblems).hasSize(40);
+        assertThat(twoSumProblems).hasSize(1);
 
         for (Problem problem : twoSumProblems) {
             assertThat(testCaseRepository.findByProblemId(problem.getId()))

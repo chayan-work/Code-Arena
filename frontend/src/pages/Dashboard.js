@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
 import { Link } from "react-router-dom";
+import { useSystemDesign } from "../context/SystemDesignContext";
 
 const DIFF_COLORS = {
     Easy: "text-emerald-400",
@@ -23,6 +24,7 @@ export default function Dashboard() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [expanded, setExpanded] = useState({});
+    const { stats: designStats } = useSystemDesign();
 
     useEffect(() => {
         if (!user) { setLoading(false); return; }
@@ -54,8 +56,15 @@ export default function Dashboard() {
         setExpanded((prev) => ({ ...prev, [topic]: !prev[topic] }));
 
     return (
-        <div className="p-8 max-w-5xl mx-auto">
-            <h1 className="text-3xl font-bold mb-6">Dashboard</h1>
+        <div className="page-shell">
+            <div className="section-head mb-6">
+                <div>
+                    <p className="eyebrow">Code Arena · Progress dashboard</p>
+                    <h1 className="page-title">Your interview progress</h1>
+                    <p className="muted">Track canonical problems from the Backend Engineer Interview Roadmap and keep your next practice session visible.</p>
+                </div>
+                <Link to="/interview-prep" className="btn-ghost">Interview Prep →</Link>
+            </div>
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
                 <Stat label="Total Solved" value={`${stats.totalSolved} / ${stats.totalProblems}`} color="text-emerald-400" />
@@ -64,7 +73,9 @@ export default function Dashboard() {
                 <Stat label="Hard" value={diff.Hard || 0} color="text-rose-400" />
             </div>
 
-            <h2 className="text-xl font-semibold mb-4">Topic-wise Progress</h2>
+            <section className="panel mb-8"><div className="panel-header"><div><p className="eyebrow">System Design track</p><h2>HLD &amp; LLD — 30 Day Roadmap</h2><p className="muted">Day {designStats.currentDay}/28 · {designStats.streak} day streak · {designStats.readinessScore}% readiness</p></div><Link to="/system-design" className="btn-primary">Continue learning →</Link></div><div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-4"><div><div className="dashboard-stat-label">Overall</div><div className="text-xl font-semibold">{designStats.overallProgress}%</div></div><div><div className="dashboard-stat-label">HLD / LLD</div><div className="text-xl font-semibold">{Math.round(designStats.overallProgress * 0.55)}% / {Math.round(designStats.overallProgress * 0.45)}%</div></div><div><div className="dashboard-stat-label">Case studies</div><div className="text-xl font-semibold">{designStats.caseStudies}/5</div></div><div><div className="dashboard-stat-label">Mocks</div><div className="text-xl font-semibold">{designStats.mockInterviews}/5</div></div></div></section>
+
+            <h2 className="text-xl font-semibold mb-4">Pattern-wise Progress</h2>
             <div className="space-y-3">
                 {Object.entries(topicProgress).map(([topic, p]) => {
                     const pct = p.total ? Math.round((p.solved / p.total) * 100) : 0;
@@ -184,9 +195,9 @@ export default function Dashboard() {
 
 function Stat({ label, value, color }) {
     return (
-        <div className="bg-slate-800 p-4 rounded">
-            <div className="text-slate-400 text-sm">{label}</div>
-            <div className={`text-3xl font-bold mt-1 ${color}`}>{value}</div>
+        <div className="dashboard-stat">
+            <div className="dashboard-stat-label">{label}</div>
+            <div className={`dashboard-stat-value ${color}`}>{value}</div>
         </div>
     );
 }
