@@ -3,6 +3,9 @@
 A LeetCode-style coding platform with real Java execution, plus a built-in interview-prep
 hub: algorithm knowledge base, system-design roadmap, cheat sheets and a 90-day study plan.
 
+> **How this was built:** Code Arena is an AI-assisted project, built with Claude Code and
+> VS Code as a learning and portfolio project.
+
 ![Java 17](https://img.shields.io/badge/Java-17-orange)
 ![Spring Boot 3](https://img.shields.io/badge/Spring%20Boot-3-6DB33F)
 ![React 18](https://img.shields.io/badge/React-18-61DAFB)
