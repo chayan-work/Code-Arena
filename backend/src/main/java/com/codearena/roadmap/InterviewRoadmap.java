@@ -3,7 +3,7 @@ package com.codearena.roadmap;
 import java.util.List;
 
 /**
- * Backend Engineer Interview Roadmap catalog (from roadmap.pdf).
+ * Backend Engineer Interview Roadmap catalog (from docs/interview-roadmap.pdf).
  * Titles that match seeded Code Arena problems become solvable in-app.
  */
 public final class InterviewRoadmap {
