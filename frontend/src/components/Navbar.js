@@ -15,6 +15,9 @@ export default function Navbar() {
                 <NavLink to="/interview-prep" className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}>
                     Interview Prep
                 </NavLink>
+                <NavLink to="/cheat-sheets" className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}>
+                    Cheat Sheets
+                </NavLink>
                 <NavLink to="/system-design" className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}>
                     System Design
                 </NavLink>

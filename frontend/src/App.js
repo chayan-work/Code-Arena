@@ -9,6 +9,7 @@ import Problems from "./pages/Problems";
 import ProblemDetail from "./pages/ProblemDetail";
 import Dashboard from "./pages/Dashboard";
 import InterviewPrep from "./pages/InterviewPrep";
+import { CheatSheetIndex, CheatSheetDetail } from "./pages/CheatSheets";
 import Submissions from "./pages/Submissions";
 import SubmissionDetail from "./pages/SubmissionDetail";
 import SubmitProblem from "./pages/SubmitProblem";
@@ -28,6 +29,8 @@ export default function App() {
                     <Route path="/login" element={<Login />} />
                     <Route path="/signup" element={<Signup />} />
                     <Route path="/interview-prep" element={<InterviewPrep />} />
+                    <Route path="/cheat-sheets" element={<CheatSheetIndex />} />
+                    <Route path="/cheat-sheets/:sheetId" element={<CheatSheetDetail />} />
                     <Route path="/system-design" element={<SystemDesignRoadmap />} />
                     <Route path="/system-design/topic/:topicId" element={<SystemDesignTopic />} />
                     <Route path="/system-design/workspace" element={<SystemDesignWorkspace />} />

@@ -524,14 +524,21 @@ function DsaTab({ state, update, stats }) {
 
 /* ------------------------------ Study ------------------------------ */
 
-function Questions({ q }) {
+function Questions({ q, answers }) {
     const levels = [["basic", "Basic"], ["intermediate", "Intermediate"], ["advanced", "Advanced"], ["scenario", "Scenario"]];
     return (
-        <div className="ip-q-grid">
+        <div className="ip-q-grid has-answers">
             {levels.map(([k, label]) => (
                 <div key={k} className="ip-card ip-q">
                     <strong>{label}</strong>
-                    <ul className="ip-list">{(q[k] || []).map((x) => <li key={x}>{x}</li>)}</ul>
+                    <div className="ip-qa-list">
+                        {(q[k] || []).map((x, i) => (
+                            <details key={x} className="ip-qa">
+                                <summary>{x}</summary>
+                                <div className="ip-qa-answer"><Markdown>{(answers && answers[k] && answers[k][i]) || "Answer coming soon."}</Markdown></div>
+                            </details>
+                        ))}
+                    </div>
                 </div>
             ))}
         </div>
@@ -589,7 +596,7 @@ function StudyTab({ state, update, openId, setOpenId }) {
                     <h3>4. Common mistakes</h3>
                     <ul className="ip-list">{m.mistakes.map((x) => <li key={x}><Markdown>{x}</Markdown></li>)}</ul>
                     <h3>5. Interview questions</h3>
-                    <Questions q={m.questions} />
+                    <Questions q={m.questions} answers={m.answers} />
                     <h3>6. Hands-on task</h3><Markdown>{m.task}</Markdown>
                     <h3>7. Active recall (no notes)</h3>
                     <ul className="ip-list">{m.recall.map((x) => <li key={x}><Markdown>{x}</Markdown></li>)}</ul>

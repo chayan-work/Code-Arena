@@ -12,3 +12,12 @@ export function m(material) {
     );
     return out;
 }
+
+// Interview-answer helper. Same conventions as m(): § is a backtick, code uses
+// ~~~ fences. Answers are arrays aligned by index with the material's
+// `questions` arrays (basic / intermediate / advanced / scenario).
+export function a(answers) {
+    return Object.fromEntries(
+        Object.entries(answers).map(([k, v]) => [k, v.map(tick)])
+    );
+}

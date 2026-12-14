@@ -102,7 +102,7 @@ export function SystemDesignTopic() {
             </Section>
 
             <Section title="Interview Questions" action={<ToggleButton active={p.interview} onClick={() => setFlag(topic.id, "interview", !p.interview)} labelOn="✓ Reviewed" labelOff="Mark reviewed" />}>
-                <InterviewQuestions questions={topic.interviewQuestions} />
+                <InterviewQuestions questions={topic.interviewQuestions} answers={topic.interviewAnswers} />
             </Section>
 
             {topic.videos.length > 0 && <Section title="Video Resources" action={<ToggleButton active={p.video} onClick={() => setFlag(topic.id, "video", !p.video)} labelOn="✓ Watched" labelOff="Mark watched" />}>
@@ -152,13 +152,19 @@ function PracticeStepper({ practice }) {
     </div>;
 }
 
-function InterviewQuestions({ questions }) {
+function InterviewQuestions({ questions, answers }) {
     const [tab, setTab] = useState("beginner");
     const tabs = [["beginner", "Beginner"], ["intermediate", "Intermediate"], ["advanced", "Advanced"]].filter(([key]) => questions[key].length > 0);
+    const qa = (level, q, i) => (
+        <details className="sd-qa" key={q}>
+            <summary>{q}</summary>
+            <div className="sd-qa-answer"><Markdown>{(answers && answers[level] && answers[level][i]) || "Answer coming soon."}</Markdown></div>
+        </details>
+    );
     return <div>
         <div className="tab-row">{tabs.map(([key, label]) => <button key={key} className={`tab-btn ${tab === key ? "active" : ""}`} onClick={() => setTab(key)}>{label}</button>)}</div>
-        <div className="question-card">{questions[tab].map((q) => <p key={q}>"{q}"</p>)}</div>
-        {questions.followUps.length > 0 && <><h3>Interview follow-ups</h3><ul>{questions.followUps.map((f) => <li key={f}>{f}</li>)}</ul></>}
+        <div className="question-card">{questions[tab].map((q, i) => qa(tab, q, i))}</div>
+        {questions.followUps.length > 0 && <><h3>Interview follow-ups</h3><div className="question-card">{questions.followUps.map((q, i) => qa("followUps", q, i))}</div></>}
     </div>;
 }
 
